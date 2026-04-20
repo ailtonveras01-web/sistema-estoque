@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-box-seam"></i> Controle de Estoque</h2>
+    <a href="{{ url_for('cadastrar_produto') }}" class="btn btn-success">
+        <i class="bi bi-plus-lg"></i> Novo Produto
+    </a>
+</div>
+
+<div class="card mb-4 bg-light shadow-sm">
+    <div class="card-body">
+        <form method="GET" action="{{ url_for('lista_estoque') }}" class="row g-3">
+            <div class="col-md-9">
+                <input type="text" name="busca" class="form-control" placeholder="Buscar por nome ou código..." value="{{ busca_ativa or '' }}">
+            </div>
+            <div class="col-md-3 d-grid">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-search"></i> Pesquisar
+                </button>
+            </div>
+            <input type="hidden" name="categoria" value="{{ cat_ativa or '' }}">
+        </form>
+    </div>
+</div>
+
+<div class="accordion" id="accordionEstoque">
+    {% for cat in categorias_lista %}
+        {% if not cat_ativa or cat_ativa == cat %}
+        <div class="accordion-item shadow-sm mb-3">
+            <h2 class="accordion-header" id="heading{{ loop.index }}">
+                <button class="accordion-button {% if cat_ativa != cat and cat_ativa %}collapsed{% endif %}" type="button" data-bs-toggle="collapse" data-bs-target="#collapse{{ loop.index }}">
+                    <span class="badge bg-primary me-2">SETOR</span> 
+                    <strong>{{ cat | upper }}</strong>
+                </button>
+            </h2>
+            <div id="collapse{{ loop.index }}" class="accordion-collapse collapse {% if cat_ativa == cat or not cat_ativa %}show{% endif %}" data-bs-parent="#accordionEstoque">
+                <div class="accordion-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th style="width: 15%">Código</th>
+                                    <th>Produto</th>
+                                    <th style="width: 20%">Validade</th>
+                                    <th style="width: 25%">Movimentar</th>
+                                    <th class="text-center" style="width: 15%">Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {# SOLUÇÃO PARA O ERRO DA MENSAGEM: Usar o filtro selectattr para verificar se há produtos #}
+                                {% set produtos_da_cat = produtos | selectattr('categoria', 'equalto', cat) | list %}
+                                
+                                {% for produto in produtos_da_cat %}
+                                    <tr>
+                                        <td><small class="text-muted">{{ produto['codigo_barras'] }}</small></td>
+                                        <td><strong>{{ produto['nome'] }}</strong></td>
+                                        <td>
+                                            {% if produto['data_validade'] %}
+                                                {% if produto['data_validade'] < hoje %}
+                                                    <span class="badge bg-danger text-white">VENCIDO</span>
+                                                {% elif produto['data_validade'] <= alerta %}
+                                                    <span class="badge bg-warning text-dark">ALERTA</span>
+                                                {% else %}
+                                                    {{ produto['data_validade'] | formatar_data_br }}
+                                                {% endif %}
+                                            {% else %}
+                                                <span class="text-muted">---</span>
+                                            {% endif %}
+                                        </td>
+                                        <td class="align-middle">
+                                            <form action="{{ url_for('atualizar_quantidade', produto_id=produto['id']) }}" method="POST" class="d-flex align-items-center justify-content-center gap-2">
+                                                                                                      
+                                                <div class="d-flex gap-1">
+                                                    <!-- Botão de Saída (-) -->
+                                                    <button type="submit" name="operacao" value="saida" class="btn btn-sm btn-danger" title="Retirar do estoque">
+                                                        <i class="bi bi-dash-lg"></i> <span style="font-size: 0.9rem;">-</span> <!-- Ícone de Menos -->
+                                                    </button>
+                                                    <!-- Campo para digitar a quantidade -->
+                                                    <input type="number" name="valor" value="1" min="1" class="form-control form-control-sm text-center" style="width: 60px;" required>
+                                                    <!-- Botão de Entrada (+) -->
+                                                    <button type="submit" name="operacao" value="entrada" class="btn btn-sm btn-success" title="Adicionar ao estoque">
+                                                        <i class="bi bi-plus-lg"></i> <span style="font-size: 0.9rem;">+</span><!-- Ícone de Mais -->
+                                                    </button>
+
+                                                    <!-- Saldo Atual -->
+                                                    <span class="badge {% if produto['quantidade'] <= 10 %}bg-danger{% else %}bg-secondary{% endif %} d-flex align-items-center px-3" style="min-width: 40px;">
+                                                        {{ produto['quantidade'] }}
+                                                    </span>
+                                                </div>
+                                            </form>
+                                        </td>
+                                        <td class="text-center align-middle">
+                                            <div class="d-flex justify-content-center gap-2">
+                                                <!-- Botão Editar -->
+                                                <a href="{{ url_for('editar_produto', id=produto['id']) }}" 
+                                                   class="btn btn-warning d-inline-flex align-items-center px-2 py-1 shadow-sm">
+                                                    <i class="bi bi-pencil-square me-1"></i> <span style="font-size: 0.9rem;">Editar</span>
+                                                </a>
+
+                                                <!-- Botão Excluir -->
+                                                <button class="btn btn-danger d-inline-flex align-items-center px-2 py-1 shadow-sm" 
+                                                        onclick="confirmarExclusao('{{ produto.id }}')">
+                                                    <i class="bi bi-trash me-1"></i> <span style="font-size: 0.9rem;">Excluir</span>
+                                                </button>
+                                                <!-- Botão para abrir o Modal de Transferência -->
+                                                <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#modalTransf{{ produto.id }}">
+                                                    <i class="bi bi-arrow-left-right"></i> <span style="font-size: 0.9rem;">Transf</span>
+                                                </button>
+                                                <!-- Modal de Transferência -->
+                                                <div class="modal fade" id="modalTransf{{ produto.id }}" tabindex="-1" aria-hidden="true">
+                                                    <div class="modal-dialog">
+                                                        <form action="{{ url_for('transferir_produto', produto_origem_id=produto.id) }}" method="POST">
+                                                            <div class="modal-content">
+                                                                <div class="modal-header bg-primary text-white">
+                                                                    <h5 class="modal-title">Transferir: {{ produto.nome }}</h5>
+                                                                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                                                                </div>
+                                                                <div class="modal-body text-start">
+                                                                    <p class="small text-muted">Saindo de: <strong>{{ produto.categoria }}</strong> (Saldo: {{ produto.quantidade }})</p>
+                                                                    
+                                                                    <div class="mb-3">
+                                                                        <label class="form-label">Quantidade a transferir:</label>
+                                                                        <input type="number" name="quantidade_transferir" min="1" max="{{ produto.quantidade }}" class="form-control" required>
+                                                                    </div>
+
+                                                                    <div class="mb-3">
+                                                                        <label class="form-label">Destino (Mesmo produto em outro setor):</label>
+                                                                        <select name="produto_destino_id" class="form-select" required>
+                                                                            <option value="">Selecione o setor de destino...</option>
+                                                                            {% for p_dest in produtos %}
+                                                                                {# Só mostra o mesmo produto (mesmo código) que esteja em outro setor #}
+                                                                                {% if p_dest.codigo_barras == produto.codigo_barras and p_dest.id != produto.id %}
+                                                                                    <option value="{{ p_dest.id }}">{{ p_dest.categoria | upper }} (Saldo atual: {{ p_dest.quantidade }})</option>
+                                                                                {% endif %}
+                                                                            {% endfor %}
+                                                                        </select>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="modal-footer">
+                                                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                                                                    <button type="submit" class="btn btn-primary">Confirmar Transferência</button>
+                                                                </div>
+                                                            </div>
+                                                        </form>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            
+                                        </td>
+
+                                    </tr>
+                                {% else %}
+                                    <tr>
+                                        <td colspan="5" class="text-center py-3 text-muted">
+                                            Nenhum produto cadastrado neste setor.
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    {% endfor %}
+</div>
+{% endblock %}
+
+
+

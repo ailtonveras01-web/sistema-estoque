@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow border-warning">
+            <div class="card-header bg-warning text-dark d-flex justify-content-between align-items-center">
+                <h4 class="mb-0"><i class="bi bi-pencil-square"></i> Editar Produto</h4>
+                <a href="{{ url_for('lista_estoque') }}" class="btn btn-sm btn-outline-dark">Cancelar</a>
+            </div>
+            <div class="card-body">
+                <form action="{{ url_for('editar_produto', id=produto['id']) }}" method="POST">
+                    
+                    <div class="row">
+                        <!-- Nome do Produto -->
+                        <div class="col-md-12 mb-3">
+                            <label for="nome" class="form-label fw-bold">Nome do Produto</label>
+                            <input type="text" class="form-control" id="nome" name="nome" 
+                                   value="{{ produto['nome'] }}" required>
+                        </div>
+
+                        <!-- Categoria / Setor -->
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Categoria / Setor</label>
+                            <select name="categoria" class="form-select" required>
+                                <option value="ALMOXARIFADO - ALGCA (CAMPANHAS)" {% if produto['categoria'] == 'ALMOXARIFADO - ALGCA (CAMPANHAS)' %}selected{% endif %}>ALMOXARIFADO - ALGCA (CAMPANHAS)</option>
+                                <option value="OPERAÇÕES ESPECIAIS - OPE" {% if produto['categoria'] == 'OPERAÇÕES ESPECIAIS - OPE' %}selected{% endif %}>OPERAÇÕES ESPECIAIS - OPE</option>
+                                <option value="DEPARTAMENTO PESSOAL - DPS" {% if produto['categoria'] == 'DEPARTAMENTO PESSOAL - DPS' %}selected{% endif %}>DEPARTAMENTO PESSOAL - DPS</option>
+                                <option value="RIO GALEÃO - RGL" {% if produto['categoria'] == 'RIO GALEÃO - RGL' %}selected{% endif %}>RIO GALEÃO - RGL</option>
+                                <option value="Outros" {% if produto['categoria'] == 'Outros' %}selected{% endif %}>Outros</option>
+                            </select>
+                        </div>
+
+                        <!-- Código de Barras -->
+                        <div class="col-md-6 mb-3">
+                            <label for="codigo_barras" class="form-label fw-bold">Código de Barras</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light">#</span>
+                                <input type="text" class="form-control" id="codigo_barras" name="codigo_barras" 
+                                       value="{{ produto['codigo_barras'] }}" required>
+                            </div>
+                        </div>
+
+                        <!-- Data de Validade -->
+                        <div class="col-md-6 mb-3">
+                            <label for="data_validade" class="form-label fw-bold">Data de Validade</label>
+                            <input type="date" name="data_validade" id="data_validade" 
+                                   class="form-control" value="{{ produto['data_validade'] }}">
+                        </div>
+
+                        <!-- Quantidade em Estoque -->
+                        <div class="col-md-6 mb-3">
+                            <label for="quantidade" class="form-label fw-bold">Quantidade em Estoque</label>
+                            <input type="number" class="form-control" id="quantidade" name="quantidade" 
+                                   value="{{ produto['quantidade'] }}" required>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-warning btn-lg fw-bold">
+                            <i class="bi bi-save"></i> Atualizar Alterações
+                        </button>
+                    </div>
+
+                </form>
+            </div>
+            <div class="card-footer text-muted small">
+                ID do Produto: #{{ produto['id'] }}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="card shadow border-warning">
+        <div class="card-header bg-warning text-dark">
+            <h4 class="mb-0"><i class="bi bi-exclamation-triangle"></i> Produto Duplicado</h4>
+        </div>
+        <div class="card-body text-center">
+            <p class="lead">O código <strong>{{ codigo }}</strong> foi encontrado em setores diferentes.</p>
+            <p>De qual setor você deseja retirar/adicionar este produto?</p>
+            
+            <div class="row justify-content-center mt-4">
+                {% for produto in produtos %}
+                <div class="col-md-5 mb-3">
+                    <div class="card h-100 border-primary">
+                        <div class="card-body">
+                            <h5 class="card-title text-primary">{{ produto.categoria | upper }}</h5>
+                            <p class="card-text">
+                                <strong>Produto:</strong> {{ produto.nome }}<br>
+                                <strong>Saldo Atual:</strong> <span class="badge bg-secondary">{{ produto.quantidade }}</span>
+                            </p>
+                            
+                            <!-- Formulário de movimentação igual ao da sua página principal -->
+                            <form action="{{ url_for('atualizar_quantidade', id=produto.id) }}" method="POST" class="d-flex align-items-center justify-content-center gap-2">
+                                <input type="number" name="valor" value="1" min="1" class="form-control text-center" style="width: 60px;">
+                                <button type="submit" name="operacao" value="saida" class="btn btn-danger">
+                                    <i class="bi bi-dash-lg"></i> Retirar
+                                </button>
+                                <button type="submit" name="operacao" value="entrada" class="btn btn-success">
+                                    <i class="bi bi-plus-lg"></i> Adicionar
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            
+            <div class="mt-4">
+                <a href="{{ url_for('lista_estoque') }}" class="btn btn-link text-muted">Cancelar e voltar</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                <h4 class="mb-0">Cadastrar Novo Produto</h4>
+                <a href="{{ url_for('lista_estoque') }}" class="btn btn-sm btn-light">Voltar</a>
+            </div>
+            <div class="card-body">
+                <form action="{{ url_for('cadastrar_produto') }}" method="POST">
+                    
+                    <div class="row">
+                        <!-- Nome do Produto -->
+                        <div class="col-md-12 mb-3">
+                            <label for="nome" class="form-label fw-bold">Nome do Produto</label>
+                            <input type="text" class="form-control" id="nome" name="nome" placeholder="Ex: Luvas" required>
+                        </div>
+
+                        <!-- Categoria / Setor -->
+                        <div class="mb-3">
+                            <label class="form-label">Categoria / Setor</label>
+                            <select name="categoria" class="form-select" required>
+                                <option value="">Selecione uma categoria...</option>
+                                <option value="ALMOXARIFADO - ALGCA (CAMPANHAS)">ALMOXARIFADO - ALGCA (CAMPANHAS)</option>
+                                <option value="OPERAÇÕES ESPECIAIS - OPE">OPERAÇÕES ESPECIAIS - OPE</option>
+                                <option value="DEPARTAMENTO PESSOAL - DPS">DEPARTAMENTO PESSOAL - DPS</option>
+                                <option value="RIO GALEÃO - RGL">RIO GALEÃO - RGL</option>
+                                <option value="Outros">Outros</option>
+                            </select>
+                        </div>
+
+                        <!-- Código de Barras -->
+                        <div class="col-md-6 mb-3">
+                            <label for="codigo_barras" class="form-label fw-bold">Código de Barras</label>
+                            <div class="input-group">
+                                <span class="input-group-text">#</span>
+                                <input type="text" class="form-control" id="codigo_barras" name="codigo_barras" 
+                                       placeholder="Bipe o código ou digite" required>
+                            </div>
+                        </div>
+
+                        <!-- Data de Validade -->
+                        <div class="col-md-6 mb-3">
+                            <label for="data_validade" class="form-label">Data de Validade</label>
+                            <input type="date" name="data_validade" id="data_validade" class="form-control">
+                            <div class="form-text">Deixe em branco se não houver validade.</div>
+                        </div>
+
+                        <!-- Estoque Inicial -->
+                        <div class="col-md-6 mb-3">
+                            <label for="quantidade" class="form-label fw-bold">Estoque Inicial</label>
+                            <input type="number" class="form-control" id="quantidade" name="quantidade" value="0" required>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-success btn-lg">
+                            <i class="bi bi-check-circle"></i> Salvar Produto
+                        </button>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Foco automático no código de barras ao abrir a tela (agiliza o uso do leitor)
+    window.onload = function() {
+        document.getElementById('codigo_barras').focus();
+    };
+</script>
+{% endblock %}

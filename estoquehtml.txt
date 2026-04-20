@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-box-seam"></i> Controle de Estoque</h2>
+    <a href="{{ url_for('cadastrar_produto') }}" class="btn btn-success">
+        <i class="bi bi-plus-lg"></i> Novo Produto
+    </a>
+</div>
+
+<!-- Filtros Rápidos -->
+<div class="card mb-4 bg-light shadow-sm">
+    <div class="card-body">
+        <form method="GET" action="{{ url_for('lista_estoque') }}" class="row g-3">
+            <div class="col-md-9">
+                <input type="text" name="busca" class="form-control" placeholder="Buscar por nome ou código..." value="{{ busca_ativa or '' }}">
+            </div>
+            <div class="col-md-3 d-grid">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-search"></i> Pesquisar
+                </button>
+            </div>
+            {# O campo de categoria é controlado pelo select na Navbar (base.html) #}
+            <input type="hidden" name="categoria" value="{{ cat_ativa or '' }}">
+        </form>
+    </div>
+</div>
+
+<!-- Listagem por Categorias (Acordeão) -->
+<div class="accordion" id="accordionEstoque">
+    {% for cat in categorias_lista %}
+        {# Filtro visual: Só mostra o acordeão se não houver filtro ou se for a categoria ativa #}
+        {% if not cat_ativa or cat_ativa == cat %}
+        <div class="accordion-item shadow-sm mb-3">
+            <h2 class="accordion-header" id="heading{{ loop.index }}">
+                <button class="accordion-button {% if cat_ativa != cat and cat_ativa %}collapsed{% endif %}" type="button" data-bs-toggle="collapse" data-bs-target="#collapse{{ loop.index }}">
+                    <span class="badge bg-primary me-2">SETOR</span> 
+                    <strong>{{ cat | upper }}</strong>
+                </button>
+            </h2>
+            <div id="collapse{{ loop.index }}" class="accordion-collapse collapse {% if cat_ativa == cat or not cat_ativa %}show{% endif %}" data-bs-parent="#accordionEstoque">
+                <div class="accordion-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th style="width: 15%">Código</th>
+                                    <th>Produto</th>
+                                    <th style="width: 25%">Data de Validade</th>
+                                    <th style="width: 10%">Qtd.</th>
+                                    <th class="text-center" style="width: 15%">Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {# Criamos uma variável de controle para saber se existem produtos #}
+                                {% set tem_produto = false %}
+    
+                                {% for produto in produtos %}
+                                    
+                                    {% if produto['categoria']|trim|upper == cat|trim|upper %}
+                                        <tr>
+                                            <td><small class="text-muted">{{ produto['codigo_barras'] }}</small></td>
+                                            <td><strong>{{ produto['nome'] }}</strong></td>
+                                            <td>
+                                                {% if produto['data_validade'] %}
+                                                    {% if produto['data_validade'] < hoje %}
+                                                        <span class="badge bg-danger text-white">
+                                                            <i class="bi bi-exclamation-octagon"></i> VENCIDO: {{ produto['data_validade'] | formatar_data_br }}
+                                                        </span>
+                                                    {% elif produto['data_validade'] <= alerta %}
+                                                        <span class="badge bg-warning text-dark">
+                                                            <i class="bi bi-clock-history"></i> ALERTA: {{ produto['data_validade'] | formatar_data_br }}
+                                                        </span>
+                                                    {% else %}
+                                                        {{ produto['data_validade'] | formatar_data_br }}
+                                                    {% endif %}
+                                                {% else %}
+                                                    <span class="text-muted">---</span>
+                                                {% endif %}
+                                            </td>
+                                            <td class="align-middle">
+                                                <form action="{{ url_for('atualizar_quantidade', produto_id=produto['id']) }}" method="POST" class="d-flex align-items-center justify-content-center gap-2">
+                                                                                                      
+                                                    <div class="d-flex gap-1">
+                                                        <!-- Botão de Saída (-) -->
+                                                        <button type="submit" name="operacao" value="saida" class="btn btn-sm btn-danger" title="Retirar do estoque">
+                                                            <i class="bi bi-dash-lg"></i> <span style="font-size: 0.9rem;">-</span> <!-- Ícone de Menos -->
+                                                        </button>
+                                                        <!-- Campo para digitar a quantidade -->
+                                                        <input type="number" name="valor" value="1" min="1" class="form-control form-control-sm text-center" style="width: 60px;" required>
+                                                        <!-- Botão de Entrada (+) -->
+                                                        <button type="submit" name="operacao" value="entrada" class="btn btn-sm btn-success" title="Adicionar ao estoque">
+                                                            <i class="bi bi-plus-lg"></i> <span style="font-size: 0.9rem;">+</span><!-- Ícone de Mais -->
+                                                        </button>
+
+                                                        <!-- Saldo Atual -->
+                                                        <span class="badge {% if produto['quantidade'] <= 10 %}bg-danger{% else %}bg-secondary{% endif %} d-flex align-items-center px-3" style="min-width: 40px;">
+                                                            {{ produto['quantidade'] }}
+                                                        </span>
+                                                    </div>
+                                                </form>
+                                            </td>
+                                            <td class="text-center align-middle">
+                                                <div class="d-flex justify-content-center gap-2">
+                                                    <!-- Botão Editar -->
+                                                    <a href="{{ url_for('editar_produto', id=produto['id']) }}" 
+                                                       class="btn btn-warning d-inline-flex align-items-center px-2 py-1 shadow-sm">
+                                                        <i class="bi bi-pencil-square me-1"></i> <span style="font-size: 0.9rem;">Editar</span>
+                                                    </a>
+
+                                                    <!-- Botão Excluir -->
+                                                    <button class="btn btn-danger d-inline-flex align-items-center px-2 py-1 shadow-sm" 
+                                                            onclick="confirmarExclusao('{{ produto.id }}')">
+                                                        <i class="bi bi-trash me-1"></i> <span style="font-size: 0.9rem;">Excluir</span>
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        {% set tem_produto = true %}
+                                    {% endif %}
+                                {% endfor %}
+
+                                {# Se após o loop nenhum produto daquela categoria foi encontrado #}
+                                {% if not tem_produto %}
+                                    <tr>
+                                        <td colspan="5" class="text-center text-muted py-3">Nenhum produto cadastrado neste setor.</td>
+                                    </tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    {% endfor %}
+</div>
+
+<script>
+    function confirmarExclusao(id) {
+        if (confirm('Tem certeza que deseja excluir este produto?')) {
+            window.location.href = "/produto/excluir/" + id;
+        }
+    }
+</script>
+{% endblock %}

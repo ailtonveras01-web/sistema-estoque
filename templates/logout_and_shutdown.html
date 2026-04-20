@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Saindo...</title>
+    <style>
+        body { font-family: Arial, sans-serif; text-align: center; padding-top: 50px; }
+    </style>
+</head>
+<body>
+    <h1>Encerrando a sessão e desligando o servidor...</h1>
+    
+    <script>
+        // Função para desligar o servidor via POST
+        function shutdownServer() {
+            fetch('{{ url_for("shutdown") }}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(response => {
+                console.log('Comando de desligamento enviado.');
+                // Redireciona para o login (ou qualquer outra página de destino)
+                window.location.href = '{{ url_for("login") }}';
+            })
+            .catch(error => {
+                console.error('Erro ao tentar desligar o servidor:', error);
+                // Se o servidor já estiver fechado (ou se houver erro), ainda redireciona
+                window.location.href = '{{ url_for("login") }}';
+            });
+        }
+
+        // Chama a função imediatamente
+        shutdownServer();
+
+    </script>
+</body>
+</html>

@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard de Estoque{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    
+    <h1 class="mb-4 text-primary">📊 Visão Geral do Estoque</h1>
+
+    <div class="row mb-4">
+        
+        <div class="col-md-4 mb-3">
+            <div class="card text-white bg-primary shadow h-100">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="bi bi-box-seam-fill me-2"></i>Total de Produtos Distintos</h5>
+                    <p class="card-text fs-2 fw-bold">{{ total_produtos | default(0) }}</p>
+                </div>
+                <div class="card-footer">
+                    <a href="{{ url_for('lista_estoque') }}" class="text-white text-decoration-none">Ver todos os itens →</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card text-white bg-info shadow h-100">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="bi bi-arrow-down-up me-2"></i>Movimentações Registradas</h5>
+                    <p class="card-text fs-2 fw-bold">{{ total_movimentacoes | default(0) }}</p>
+                </div>
+                <div class="card-footer">
+                    <a href="{{ url_for('historico') }}" class="text-white text-decoration-none">Ver histórico completo →</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        
+        <div class="col-lg-6 mb-4">
+            <div class="card border-danger shadow h-100">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="mb-0"><i class="bi bi-exclamation-triangle-fill me-2"></i>Alerta de Estoque</h5>
+                </div>
+                <div class="card-body">
+                    {% if produtos_baixo_estoque_count > 0 %}
+                        <p class="card-text fs-4 text-danger">
+                            {{ produtos_baixo_estoque_count }} itens estão abaixo do limite ({{ limite_baixo_estoque }}).
+                        </p>
+                        <p>É necessária uma reposição urgente para evitar faltas.</p>
+                        <a href="{{ url_for('relatorio_baixo') }}" class="btn btn-danger btn-sm">
+                            <i class="bi bi-file-earmark-bar-graph me-1"></i> Gerar Relatório de Reposição
+                        </a>
+                    {% else %}
+                        <div class="alert alert-success" role="alert">
+                            <i class="bi bi-check-circle-fill me-1"></i> Seu estoque está em dia!
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6 mb-4">
+            <div class="card border-secondary shadow h-100">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="mb-0"><i class="bi bi-clock-history me-2"></i>Atividade Recente</h5>
+                </div>
+                <ul class="list-group list-group-flush">
+                    {% for mov in recentes_movimentacoes[:5] %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            {% if mov.tipo_mov == 'ENTRADA' %}
+                                <span class="badge bg-success me-2">ENTRADA</span>
+                            {% else %}
+                                <span class="badge bg-danger me-2">SAÍDA</span>
+                            {% endif %}
+                            {{ mov.produto_nome }}
+                        </div>
+                        <small class="text-muted">{{ mov.data_hora }}</small>
+                    </li>
+                    {% else %}
+                    <li class="list-group-item text-center text-muted">Nenhuma movimentação recente.</li>
+                    {% endfor %}
+                </ul>
+                <div class="card-footer">
+                    <a href="{{ url_for('historico') }}" class="text-secondary text-decoration-none">Ver todas as movimentações →</a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}

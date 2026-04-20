@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <div class="container mt-4">
+        
+        <div class="card shadow-sm">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="bi bi-clock-history"></i> Histórico de Movimentação</h5>
+            </div>
+            
+            <div class="card-body p-0">
+                {% if movimentacoes %}
+                    <div class="table-responsive">
+                        <table class="table table-hover table-striped mb-0">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Data e Hora</th>
+                                    <th>Produto</th>
+                                    <th>Tipo</th>
+                                    <th>Quantidade</th>
+                                    <th>Usuário</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for mov in movimentacoes %}
+                                <tr>
+                                    <!-- Formatação simples da data/hora do SQLite -->
+                                    <td>{{ mov['data_hora'] }}</td> 
+                                    <td><strong>{{ mov['produto_nome'] }}</strong></td>
+                                    <td>
+                                        {% if mov['tipo_mov'] == 'ENTRADA' %}
+                                            <span class="badge bg-success">ENTRADA (+)</span>
+                                        {% else %}
+                                            <span class="badge bg-danger">SAÍDA (-)</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="fw-bold {{ 'text-success' if mov['tipo_mov'] == 'ENTRADA' else 'text-danger' }}">
+                                        {{ mov['quantidade'] }}
+                                    </td>
+                                    <td><small class="text-muted">{{ mov['username'] }}</small></td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="p-4">
+                        <p class="alert alert-info mb-0 text-center">
+                            Nenhuma movimentação registrada ainda.
+                        </p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="mt-4 mb-5">
+            <a href="{{ url_for('lista_estoque') }}" class="btn btn-secondary">← Voltar para o Estoque</a>
+        </div>
+        
+    </div>
+{% endblock %}

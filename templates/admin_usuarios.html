@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block title %}Gerenciar Usuários | Admin{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    
+    <div class="card shadow-lg mb-4 border-danger">
+        <div class="card-header bg-danger text-white">
+            <h5 class="mb-0">🛠️ Gerenciar Usuários (Área Exclusiva do Admin)</h5>
+        </div>
+        
+        <div class="card-body p-0">
+            {% if usuarios %}
+            <div class="table-responsive">
+                <table class="table table-striped table-hover mb-0">
+                    <thead class="table-danger">
+                        <tr>
+                            <th>ID</th>
+                            <th>Nome de Usuário</th>
+                            <th>Status</th>
+                            <th class="text-center">Permissões Admin</th>
+                            <th class="text-center">Redefinir Senha</th>
+                            <th class="text-center">Remover</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for user in usuarios %}
+                        <tr {% if user.id == session['user_id'] %} class="table-info" title="Você está logado nesta conta" {% endif %}>
+                            <td>{{ user.id }}</td>
+                            <td>
+                                {{ user.username }}
+                                {% if user.id == session['user_id'] %}
+                                    <span class="badge bg-primary ms-2">VOCÊ</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if user.is_admin == 1 %}
+                                    <span class="badge bg-danger">ADMINISTRADOR</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">Comum</span>
+                                {% endif %}
+                            </td>
+                            
+                            <td class="text-center">
+                                {% if user.id != session['user_id'] %}
+                                    {% if user.is_admin == 1 %}
+                                        <form method="POST" action="{{ url_for('mudar_admin_status', user_id=user.id) }}" style="display:inline;">
+                                            <input type="hidden" name="action" value="remover">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger" 
+                                                    onclick="return confirm('Confirmar remoção dos privilégios de admin para {{ user.username }}?')">
+                                                Remover Admin
+                                            </button>
+                                        </form>
+                                    {% else %}
+                                        <form method="POST" action="{{ url_for('mudar_admin_status', user_id=user.id) }}" style="display:inline;">
+                                            <input type="hidden" name="action" value="tornar">
+                                            <button type="submit" class="btn btn-sm btn-success" 
+                                                    onclick="return confirm('Confirmar concessão de privilégios de admin para {{ user.username }}?')">
+                                                Tornar Admin
+                                            </button>
+                                        </form>
+                                    {% endif %}
+                                {% else %}
+                                    <span class="text-muted">Não editável</span>
+                                {% endif %}
+                            </td>
+                            
+                            <td class="text-center">
+                                <form method="POST" action="{{ url_for('reset_senha_usuario', user_id=user.id) }}" 
+                                    onsubmit="return confirm('Tem certeza que deseja redefinir a senha de {{ user.username }}? O usuário precisará de uma nova senha.')">
+                                    
+                                    <input type="password" name="nova_senha" placeholder="Nova Senha" class="form-control form-control-sm mb-1 mx-auto" style="max-width: 120px;" required minlength="4">
+                                    <button type="submit" class="btn btn-sm btn-warning text-dark">
+                                        Resetar Senha
+                                    </button>
+                                </form>
+                            </td>
+
+                            <td class="text-center">
+                                {% if user.id != session['user_id'] %}
+                                    <form method="POST" action="{{ url_for('remover_usuario', user_id=user.id) }}" style="display:inline;">
+                                        <button type="submit" class="btn btn-sm btn-danger" 
+                                                onclick="return confirm('ATENÇÃO: Tem certeza que deseja remover o usuário {{ user.username }}? Essa ação é irreversível.')">
+                                            Remover
+                                        </button>
+                                    </form>
+                                {% else %}
+                                    <span class="text-muted">Não é possível remover sua própria conta.</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+                <p class="alert alert-info m-4">Nenhum outro usuário cadastrado no sistema além de você.</p>
+            {% endif %}
+        </div>
+    </div>
+    
+    <div class="mt-4">
+        <a href="{{ url_for('lista_estoque') }}" class="btn btn-secondary">← Voltar para o Estoque</a>
+    </div>
+
+</div>
+{% endblock %}
